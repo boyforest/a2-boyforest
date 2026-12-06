@@ -124,6 +124,11 @@ public abstract class Attraction {
         return history.size();
     }
 
+    /** Returns a copy of the history, preserving order and repeated records. */
+    public List<Visitor> getHistory() {
+        return new ArrayList<Visitor>(history);
+    }
+
     /** Prints the service history in its original recorded order. */
     public void displayHistory() {
         System.out.println(name + ": service history (" + history.size() + "):");

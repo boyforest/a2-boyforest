@@ -7,7 +7,7 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs Parts 1 to 5 of the assignment for acceptance. */
+    /** Runs Parts 1 to 6 of the assignment. */
     public static void main(String[] args) {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
@@ -150,7 +150,16 @@ public final class AssignmentTwo {
         System.out.println("Final show cycles: " + show.getCycleCount());
         System.out.println("Show service records after empty performance: " + show.getHistoryCount());
 
-        // Part 6: Will be added after Part 5 acceptance.
+        // Part 6: Register attractions, look up IDs and calculate park statistics.
+        System.out.println("\n========== Part 6: Theme Park Management ==========");
+        ThemePark park = new ThemePark();
+        park.registerAttraction(ride);
+        park.registerAttraction(show);
+        park.registerAttraction(new Ride("3001", "Duplicate Coaster", 2));
+        System.out.println("Lookup 3001: " + park.findAttraction("3001"));
+        park.findAttraction("9999");
+        park.displayStatistics(); // Ride: 8 services; show: 1; distinct visitors: 4.
+
         // Part 7: Will be added after Part 6 acceptance.
         // Part 8: Will be added after Part 7 acceptance.
     }
