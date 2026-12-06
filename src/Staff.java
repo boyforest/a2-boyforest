@@ -45,6 +45,24 @@ public final class Staff {
         return role;
     }
 
+    /** Starts an inspection through the shared Inspectable interface. */
+    public void startInspection(Inspectable facility) {
+        if (facility == null) {
+            System.out.println(name + ": cannot inspect; facility is missing.");
+            return;
+        }
+        facility.startInspection(this);
+    }
+
+    /** Completes an inspection through the same interface. */
+    public void finishInspection(Inspectable facility, String result) {
+        if (facility == null) {
+            System.out.println(name + ": cannot finish inspection; facility is missing.");
+            return;
+        }
+        facility.finishInspection(this, result);
+    }
+
     /** Prints all employee fields in a readable format. */
     @Override
     public String toString() {

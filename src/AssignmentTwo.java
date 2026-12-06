@@ -7,7 +7,7 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs the first part of the assignment for acceptance. */
+    /** Runs Parts 1 and 2 of the assignment for acceptance. */
     public static void main(String[] args) {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
@@ -41,7 +41,39 @@ public final class AssignmentTwo {
             System.out.println("Invalid visitor rejected: " + exception.getMessage());
         }
 
-        // Part 2: Will be added after Part 1 acceptance.
+        // Part 2: Model rides, shows and toilets, assign staff and perform inspections.
+        System.out.println("\n========== Part 2: Attractions and Inspections ==========");
+        Ride ride = new Ride("3001", "Sky Coaster", 2);
+        Show show = new Show("3002", "Magic Show", 10);
+        Toilet toilet = new Toilet("4001", "Central Toilet");
+        Staff inspector = new Staff("1002", "Taylor", 42, "Inspector");
+
+        // Ride and Show are accessed through their shared parent type.
+        Attraction[] attractions = {ride, show};
+        for (Attraction attraction : attractions) {
+            System.out.println(attraction);
+            attraction.assignOperator(staff);
+            attraction.removeOperator();
+            attraction.canUse();
+            attraction.assignOperator(staff);
+        }
+        System.out.println(toilet);
+        System.out.println("Inspector: " + inspector);
+
+        inspector.startInspection(ride);
+        System.out.println("Ride open during inspection: " + ride.isOpen());
+        ride.canUse();
+        inspector.finishInspection(ride, "PASS - safety checks completed");
+        ride.canUse();
+        System.out.println("Ride inspection result: " + ride.getLastInspectionResult());
+
+        inspector.startInspection(toilet);
+        System.out.println("Toilet open during inspection: " + toilet.isOpen());
+        toilet.use(visitor1);
+        inspector.finishInspection(toilet, "PASS - cleaning checks completed");
+        toilet.use(visitor1);
+        System.out.println("Toilet inspection result: " + toilet.getLastInspectionResult());
+        System.out.println("Show open: " + show.isOpen());
         // Part 3: Will be added after Part 2 acceptance.
         // Part 4: Will be added after Part 3 acceptance.
         // Part 5: Will be added after Part 4 acceptance.
