@@ -14,11 +14,12 @@ public final class AssignmentTwo {
     }
 
     /**
-     * Runs Parts 1 to 7 of the assignment.
+     * Runs all eight parts of the assignment.
      *
      * @throws IOException if the demonstration data directory or damaged file cannot be created
+     * @throws InterruptedException if the main thread is interrupted while waiting for workers
      */
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
 
@@ -216,7 +217,36 @@ public final class AssignmentTwo {
         check(salvaged.getTotalServiceCount() == park.getTotalServiceCount() + 1,
                 "Valid record after bad records is also recovered");
 
-        // Part 8: Will be added after Part 7 acceptance.
+        // Part 8: Run attractions concurrently and wait before checking the shared total.
+        System.out.println("\n========== Part 8: Concurrent Attraction Cycles ==========");
+        ThemePark concurrentPark = new ThemePark();
+        Attraction concurrentRide = new Ride("5001", "Parallel Coaster", 2);
+        Attraction concurrentShow = new Show("5002", "Parallel Show", 2);
+        concurrentPark.registerAttraction(concurrentRide);
+        concurrentPark.registerAttraction(concurrentShow);
+        concurrentRide.assignOperator(staff);
+        concurrentShow.assignOperator(inspector);
+        Visitor[] concurrentVisitors = {visitor1, visitor2, visitor3, visitor4};
+        for (Visitor visitor : concurrentVisitors) {
+            concurrentRide.addToQueue(visitor);
+            concurrentShow.addToQueue(visitor);
+        }
+        long expected = concurrentPark.getTotalServiceCount()
+                + concurrentRide.getQueue().size() + concurrentShow.getQueue().size();
+        Thread rideThread = new Thread(new AttractionTask(concurrentRide, 2), "Ride-worker");
+        Thread showThread = new Thread(new AttractionTask(concurrentShow, 2), "Show-worker");
+        rideThread.start();
+        showThread.start();
+        // Start both workers before waiting, so they can run concurrently.
+        rideThread.join();
+        showThread.join();
+        System.out.println("All workers finished. Expected services=" + expected
+                + "; actual services=" + concurrentPark.getTotalServiceCount());
+        check(concurrentPark.getTotalServiceCount() == expected, "Shared service total is correct");
+        check(concurrentRide.getCycleCount() == 2 && concurrentShow.getCycleCount() == 2,
+                "Both attractions completed two cycles");
+        concurrentPark.displayStatistics();
+        System.out.println("\nAll eight parts completed successfully.");
     }
 
     private static void verifyRecovery(ThemePark original, ThemePark restored) {

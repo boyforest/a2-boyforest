@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Manages attractions by ID and calculates whole-park service statistics. */
+/** Manages attractions by ID and maintains whole-park service statistics. */
 public final class ThemePark {
     private final Map<String, Attraction> attractions = new LinkedHashMap<String, Attraction>();
+    private long totalServiceCount;
 
     /** Registers an attraction unless its ID is already used in this park. */
     public boolean registerAttraction(Attraction attraction) {
@@ -19,7 +20,11 @@ public final class ThemePark {
             System.out.println("Park: cannot register; duplicate ID " + attraction.getId() + ".");
             return false;
         }
+        if (!attraction.attachToPark(this)) {
+            return false;
+        }
         attractions.put(attraction.getId(), attraction);
+        recordServices(attraction.getHistoryCount());
         System.out.println("Park: registered " + attraction.getId() + " - " + attraction.getName());
         return true;
     }
@@ -38,13 +43,15 @@ public final class ThemePark {
         return new ArrayList<Attraction>(attractions.values());
     }
 
-    /** Counts all services, including repeated visits by the same person. */
-    public long getTotalServiceCount() {
-        long total = 0;
-        for (Attraction attraction : attractions.values()) {
-            total += attraction.getHistoryCount();
-        }
-        return total;
+    /** Returns the shared count, including repeated visits by the same person. */
+    public synchronized long getTotalServiceCount() {
+        return totalServiceCount;
+    }
+
+    /** Updates the shared counter under one lock so worker updates cannot be lost. */
+    synchronized void recordServices(int count) {
+        totalServiceCount += count;
+        System.out.println("Park: added " + count + " service(s); total=" + totalServiceCount);
     }
 
     /** Counts different visitor IDs across all attraction histories. */

@@ -11,6 +11,7 @@ public abstract class Attraction {
     private final int capacity;
     private Staff operator;
     private int cycleCount;
+    private ThemePark park;
     // LinkedList provides a FIFO queue without a fixed capacity.
     private final Queue<Visitor> queue = new LinkedList<Visitor>();
     // A list retains every service record, including repeated visits.
@@ -116,7 +117,21 @@ public abstract class Attraction {
             return;
         }
         history.add(visitor);
+        if (park != null) {
+            park.recordServices(1);
+        }
         System.out.println(name + ": service recorded: " + visitor);
+    }
+
+    /** Connects this attraction to one park so new services update its shared total. */
+    boolean attachToPark(ThemePark owner) {
+        if (park != null) {
+            System.out.println(name + ": cannot register; already belongs to a park.");
+            return false;
+        }
+        park = owner;
+        System.out.println(name + ": attached to park.");
+        return true;
     }
 
     /** Checks whether a visitor ID appears in this attraction's history. */
