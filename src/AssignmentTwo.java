@@ -7,7 +7,7 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs Parts 1 to 3 of the assignment for acceptance. */
+    /** Runs Parts 1 to 4 of the assignment for acceptance. */
     public static void main(String[] args) {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
@@ -92,7 +92,26 @@ public final class AssignmentTwo {
         ride.displayQueue(); // Still contains Bella and Chen, in that order.
         ride.addToQueue(null); // Invalid input is rejected with a clear message.
 
-        // Part 4: Will be added after Part 3 acceptance.
+        // Part 4: Record repeat visits, search history and display two sort orders.
+        System.out.println("\n========== Part 4: Service History ==========");
+        Visitor visitor4 = new Visitor("2004", "Alex", 18, "Annual Ticket");
+        ride.addToHistory(visitor1);
+        ride.addToHistory(visitor3);
+        ride.addToHistory(visitor4);
+        ride.addToHistory(visitor2);
+        ride.addToHistory(samePerson); // ID 2001 appears twice; both records are kept.
+
+        System.out.println("Alex (ID 2001) has visited: " + ride.hasVisited(samePerson));
+        Visitor newVisitor = new Visitor("2005", "Dana", 28, "Day Ticket");
+        System.out.println("Dana (ID 2005) has visited: " + ride.hasVisited(newVisitor));
+        System.out.println("Service record count, including repeats: " + ride.getHistoryCount());
+        ride.displayHistory();
+        ride.displayHistoryByAge();
+        ride.displayHistoryByNameAndTicketType();
+        ride.displayHistory(); // Sorting the copies leaves this order unchanged.
+        show.displayHistory(); // The show's history is independent and still empty.
+        ride.addToHistory(null);
+
         // Part 5: Will be added after Part 4 acceptance.
         // Part 6: Will be added after Part 5 acceptance.
         // Part 7: Will be added after Part 6 acceptance.

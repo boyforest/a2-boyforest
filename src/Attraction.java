@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
@@ -11,7 +12,7 @@ public abstract class Attraction {
     private Staff operator;
     // LinkedList provides a FIFO queue without a fixed capacity.
     private final Queue<Visitor> queue = new LinkedList<Visitor>();
-    // History operations will be added in Part 4.
+    // A list retains every service record, including repeated visits.
     private final List<Visitor> history = new ArrayList<Visitor>();
 
     /** Creates an attraction with a numeric ID and a positive cycle capacity. */
@@ -98,6 +99,57 @@ public abstract class Attraction {
             System.out.println("  (empty)");
         }
         for (Visitor visitor : queue) {
+            System.out.println("  " + visitor);
+        }
+    }
+
+    /** Adds one service record, including when the visitor has visited before. */
+    public void addToHistory(Visitor visitor) {
+        if (visitor == null) {
+            System.out.println(name + ": cannot record service; visitor is missing.");
+            return;
+        }
+        history.add(visitor);
+        System.out.println(name + ": service recorded: " + visitor);
+    }
+
+    /** Checks whether a visitor ID appears in this attraction's history. */
+    public boolean hasVisited(Visitor visitor) {
+        return history.contains(visitor);
+    }
+
+    /** Returns the number of service records, including repeated visits. */
+    public int getHistoryCount() {
+        return history.size();
+    }
+
+    /** Prints the service history in its original recorded order. */
+    public void displayHistory() {
+        System.out.println(name + ": service history (" + history.size() + "):");
+        printHistory(history);
+    }
+
+    /** Sorts a copy by visitor age without changing the recorded order. */
+    public void displayHistoryByAge() {
+        List<Visitor> sorted = new ArrayList<Visitor>(history);
+        Collections.sort(sorted);
+        System.out.println(name + ": history sorted by age:");
+        printHistory(sorted);
+    }
+
+    /** Sorts a copy by name, then ticket type, independently of age. */
+    public void displayHistoryByNameAndTicketType() {
+        List<Visitor> sorted = new ArrayList<Visitor>(history);
+        Collections.sort(sorted, new VisitorNameTicketComparator());
+        System.out.println(name + ": history sorted by name, then ticket type:");
+        printHistory(sorted);
+    }
+
+    private void printHistory(List<Visitor> records) {
+        if (records.isEmpty()) {
+            System.out.println("  (empty)");
+        }
+        for (Visitor visitor : records) {
             System.out.println("  " + visitor);
         }
     }
