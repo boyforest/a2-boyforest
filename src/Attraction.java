@@ -9,8 +9,9 @@ public abstract class Attraction {
     private final String name;
     private final int capacity;
     private Staff operator;
-    // Queue and history operations will be added in Parts 3 and 4.
+    // LinkedList provides a FIFO queue without a fixed capacity.
     private final Queue<Visitor> queue = new LinkedList<Visitor>();
+    // History operations will be added in Part 4.
     private final List<Visitor> history = new ArrayList<Visitor>();
 
     /** Creates an attraction with a numeric ID and a positive cycle capacity. */
@@ -67,6 +68,38 @@ public abstract class Attraction {
         }
         System.out.println(name + ": operator removed: " + operator.getName());
         operator = null;
+    }
+
+    /** Adds a visitor to the back of this attraction's waiting queue. */
+    public void addToQueue(Visitor visitor) {
+        if (visitor == null) {
+            System.out.println(name + ": cannot join queue; visitor is missing.");
+            return;
+        }
+        queue.offer(visitor);
+        System.out.println(name + ": joined queue: " + visitor);
+    }
+
+    /** Removes the queue head, or returns null if empty; no service is recorded. */
+    public Visitor removeNextVisitor() {
+        Visitor visitor = queue.poll();
+        if (visitor == null) {
+            System.out.println(name + ": cannot remove visitor; queue is empty.");
+        } else {
+            System.out.println(name + ": removed queue head: " + visitor);
+        }
+        return visitor;
+    }
+
+    /** Prints visitors from the queue head to its tail without changing the queue. */
+    public void displayQueue() {
+        System.out.println(name + ": waiting queue, front to back (" + queue.size() + "):");
+        if (queue.isEmpty()) {
+            System.out.println("  (empty)");
+        }
+        for (Visitor visitor : queue) {
+            System.out.println("  " + visitor);
+        }
     }
 
     /** Returns the open state defined by the concrete attraction. */

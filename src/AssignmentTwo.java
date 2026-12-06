@@ -7,7 +7,7 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs Parts 1 and 2 of the assignment for acceptance. */
+    /** Runs Parts 1 to 3 of the assignment for acceptance. */
     public static void main(String[] args) {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
@@ -74,7 +74,24 @@ public final class AssignmentTwo {
         toilet.use(visitor1);
         System.out.println("Toilet inspection result: " + toilet.getLastInspectionResult());
         System.out.println("Show open: " + show.isOpen());
-        // Part 3: Will be added after Part 2 acceptance.
+
+        // Part 3: Add visitors, display FIFO queues and remove the next visitor.
+        System.out.println("\n========== Part 3: Visitor Queues ==========");
+        ride.addToQueue(visitor1);
+        ride.addToQueue(visitor2);
+        ride.addToQueue(visitor3);
+        ride.displayQueue();
+        ride.removeNextVisitor(); // Alex arrived first, so Alex is removed first.
+        ride.displayQueue();
+
+        // Each attraction has its own queue; the show's queue is initially empty.
+        show.displayQueue();
+        show.removeNextVisitor();
+        show.addToQueue(visitor1);
+        show.displayQueue();
+        ride.displayQueue(); // Still contains Bella and Chen, in that order.
+        ride.addToQueue(null); // Invalid input is rejected with a clear message.
+
         // Part 4: Will be added after Part 3 acceptance.
         // Part 5: Will be added after Part 4 acceptance.
         // Part 6: Will be added after Part 5 acceptance.
