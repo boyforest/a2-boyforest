@@ -1,3 +1,9 @@
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -7,8 +13,12 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs Parts 1 to 6 of the assignment. */
-    public static void main(String[] args) {
+    /**
+     * Runs Parts 1 to 7 of the assignment.
+     *
+     * @throws IOException if the demonstration data directory or damaged file cannot be created
+     */
+    public static void main(String[] args) throws IOException {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
 
@@ -160,7 +170,79 @@ public final class AssignmentTwo {
         park.findAttraction("9999");
         park.displayStatistics(); // Ride: 8 services; show: 1; distinct visitors: 4.
 
-        // Part 7: Will be added after Part 6 acceptance.
+        // Part 7: Save, restore, verify and continue working; test damaged/missing files.
+        System.out.println("\n========== Part 7: File Backup and Recovery ==========");
+        ride.addToQueue(visitor1);
+        ride.addToQueue(visitor2);
+        ride.addToQueue(visitor3);
+        show.addToQueue(visitor4);
+        show.addToQueue(visitor1);
+        File dataDirectory = new File("data");
+        if (!dataDirectory.isDirectory() && !dataDirectory.mkdirs()) {
+            throw new IOException("Cannot create the data directory.");
+        }
+        String backup = new File(dataDirectory, "park-backup.txt").getPath();
+        check(ParkFileManager.save(park, backup), "Park backup saved");
+        ThemePark restored = ParkFileManager.load(backup);
+        verifyRecovery(park, restored);
+        for (Attraction attraction : restored.getAttractions()) {
+            System.out.println(attraction);
+            attraction.displayQueue();
+            attraction.displayHistory();
+        }
+        restored.displayStatistics();
+        check(restored.findAttraction("3001").runCycle(), "Recovered ride continues operating");
+
+        File missing = new File(dataDirectory, "missing-example.txt");
+        while (missing.exists()) {
+            missing = new File(missing.getPath() + ".missing");
+        }
+        check(ParkFileManager.load(missing.getPath()).getAttractions().isEmpty(),
+                "Missing file handled without crashing");
+        String damaged = new File(dataDirectory, "park-damaged.txt").getPath();
+        check(ParkFileManager.save(park, damaged), "Damaged-file base saved");
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
+                new FileOutputStream(damaged, true), StandardCharsets.UTF_8))) {
+            writer.write("QUEUE|3001|9001|Broken Visitor|not-a-number|Day Ticket");
+            writer.newLine();
+            writer.write("UNKNOWN|invalid record");
+            writer.newLine();
+            writer.write("HISTORY|3001|9002|Recovered Visitor|22|Day Ticket");
+            writer.newLine();
+        }
+        System.out.println("File: appended two bad records followed by one valid history record.");
+        ThemePark salvaged = ParkFileManager.load(damaged);
+        check(salvaged.getAttractions().size() == 2, "Valid attractions survive bad records");
+        check(salvaged.getTotalServiceCount() == park.getTotalServiceCount() + 1,
+                "Valid record after bad records is also recovered");
+
         // Part 8: Will be added after Part 7 acceptance.
+    }
+
+    private static void verifyRecovery(ThemePark original, ThemePark restored) {
+        check(original.getAttractions().size() == restored.getAttractions().size(),
+                "Attraction count restored");
+        for (Attraction before : original.getAttractions()) {
+            Attraction after = restored.findAttraction(before.getId());
+            check(after != null, "Attraction ID restored: " + before.getId());
+            check(before.toString().equals(after.toString()),
+                    "Type, details, operator, cycles and inspection restored: " + before.getId());
+            // Visitor.equals checks ID only; compare all displayed fields here as well.
+            check(before.getQueue().toString().equals(after.getQueue().toString()),
+                    "Queue details and order restored: " + before.getId());
+            check(before.getHistory().toString().equals(after.getHistory().toString()),
+                    "History details and repeat records restored: " + before.getId());
+        }
+        check(original.getTotalServiceCount() == restored.getTotalServiceCount(),
+                "Total service count restored");
+        check(original.getUniqueVisitorCount() == restored.getUniqueVisitorCount(),
+                "Distinct visitor count restored");
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new IllegalStateException("Verification failed: " + message);
+        }
+        System.out.println("[CHECK PASS] " + message);
     }
 }

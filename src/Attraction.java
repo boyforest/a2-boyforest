@@ -104,6 +104,11 @@ public abstract class Attraction {
         }
     }
 
+    /** Returns a copy of the waiting queue in FIFO order. */
+    public List<Visitor> getQueue() {
+        return new ArrayList<Visitor>(queue);
+    }
+
     /** Adds one service record, including when the visitor has visited before. */
     public void addToHistory(Visitor visitor) {
         if (visitor == null) {
@@ -163,6 +168,15 @@ public abstract class Attraction {
     /** Returns the number of successfully completed cycles. */
     public int getCycleCount() {
         return cycleCount;
+    }
+
+    /** Restores a validated cycle count when loading a backup. */
+    void restoreCycleCount(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Cycle count must not be negative.");
+        }
+        cycleCount = count;
+        System.out.println(name + ": cycle count restored: " + count);
     }
 
     /** Runs one cycle using the rules of the concrete attraction. */

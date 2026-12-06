@@ -69,6 +69,22 @@ public final class Ride extends Attraction implements Inspectable {
         return lastInspectionResult;
     }
 
+    /** Returns the active inspector, or null while the ride is open. */
+    public Staff getInspector() {
+        return inspector;
+    }
+
+    /** Restores the last inspection result and any inspection still in progress. */
+    void restoreInspection(String result, Staff activeInspector) {
+        if (result == null || result.trim().isEmpty()) {
+            throw new IllegalArgumentException("Inspection result must not be empty.");
+        }
+        lastInspectionResult = result.trim();
+        inspector = activeInspector;
+        System.out.println(getName() + ": inspection restored; open=" + isOpen()
+                + "; result=" + lastInspectionResult);
+    }
+
     /** Prints the ride details and its last inspection result. */
     @Override
     public String toString() {
