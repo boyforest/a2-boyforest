@@ -10,6 +10,7 @@ public abstract class Attraction {
     private final String name;
     private final int capacity;
     private Staff operator;
+    private int cycleCount;
     // LinkedList provides a FIFO queue without a fixed capacity.
     private final Queue<Visitor> queue = new LinkedList<Visitor>();
     // A list retains every service record, including repeated visits.
@@ -154,6 +155,32 @@ public abstract class Attraction {
         }
     }
 
+    /** Returns the number of successfully completed cycles. */
+    public int getCycleCount() {
+        return cycleCount;
+    }
+
+    /** Runs one cycle using the rules of the concrete attraction. */
+    public abstract boolean runCycle();
+
+    /** Lets subclasses check whether anyone is waiting without exposing the queue. */
+    protected boolean isQueueEmpty() {
+        return queue.isEmpty();
+    }
+
+    /** Serves one FIFO group and counts the cycle after its conditions are checked. */
+    protected void completeCycle() {
+        int served = 0;
+        while (served < capacity && !queue.isEmpty()) {
+            Visitor visitor = removeNextVisitor();
+            addToHistory(visitor);
+            served++;
+        }
+        cycleCount++;
+        System.out.println(name + ": cycle " + cycleCount + " completed; served "
+                + served + " visitor(s); still waiting=" + queue.size() + ".");
+    }
+
     /** Returns the open state defined by the concrete attraction. */
     public abstract boolean isOpen();
 
@@ -176,6 +203,7 @@ public abstract class Attraction {
     public String toString() {
         return "Attraction{id='" + id + "', name='" + name + "', capacity=" + capacity
                 + ", operator=" + operator + ", queueSize=" + queue.size()
-                + ", historySize=" + history.size() + ", open=" + isOpen() + "}";
+                + ", historySize=" + history.size() + ", cycles=" + cycleCount
+                + ", open=" + isOpen() + "}";
     }
 }

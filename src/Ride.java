@@ -8,6 +8,20 @@ public final class Ride extends Attraction implements Inspectable {
         super(id, name, capacity);
     }
 
+    /** Runs only when open, with an operator and at least one waiting visitor. */
+    @Override
+    public boolean runCycle() {
+        if (!canUse()) {
+            return false;
+        }
+        if (isQueueEmpty()) {
+            System.out.println(getName() + ": cycle refused; queue is empty.");
+            return false;
+        }
+        completeCycle();
+        return true;
+    }
+
     /** Closes the ride until the inspection is completed. */
     @Override
     public void startInspection(Staff staff) {

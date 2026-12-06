@@ -5,6 +5,16 @@ public final class Show extends Attraction {
         super(id, name, capacity);
     }
 
+    /** Performs with an operator, even when nobody is waiting. */
+    @Override
+    public boolean runCycle() {
+        if (!canUse()) {
+            return false;
+        }
+        completeCycle();
+        return true;
+    }
+
     /** Shows do not close for inspection; using one still requires an operator. */
     @Override
     public boolean isOpen() {

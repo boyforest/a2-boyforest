@@ -7,7 +7,7 @@ public final class AssignmentTwo {
     private AssignmentTwo() {
     }
 
-    /** Runs Parts 1 to 4 of the assignment for acceptance. */
+    /** Runs Parts 1 to 5 of the assignment for acceptance. */
     public static void main(String[] args) {
         // Part 1: Create staff and visitors, print details, compare identity and sort age.
         System.out.println("========== Part 1: Staff and Visitors ==========");
@@ -112,7 +112,44 @@ public final class AssignmentTwo {
         show.displayHistory(); // The show's history is independent and still empty.
         ride.addToHistory(null);
 
-        // Part 5: Will be added after Part 4 acceptance.
+        // Part 5: Run capacity-limited cycles and demonstrate ride/show conditions.
+        System.out.println("\n========== Part 5: Attraction Cycles ==========");
+        ride.addToQueue(visitor1); // Bella, Chen, Alex are waiting; capacity is 2.
+        System.out.println("Before ride cycle: " + ride);
+        ride.displayQueue();
+        ride.displayHistory();
+        ride.runCycle();
+        System.out.println("After ride cycle: " + ride);
+        ride.displayQueue(); // Alex remains after Bella and Chen are served.
+        ride.displayHistory();
+
+        inspector.startInspection(ride);
+        System.out.println("Ride cycle while closed: " + ride.runCycle());
+        inspector.finishInspection(ride, "PASS - ride ready to operate");
+        ride.removeOperator();
+        System.out.println("Ride cycle without operator: " + ride.runCycle());
+        System.out.println("Ride cycles after refused attempts: " + ride.getCycleCount());
+        ride.displayQueue(); // Refused attempts must leave Alex waiting.
+        ride.assignOperator(staff);
+        ride.runCycle(); // Only Alex is waiting, so this cycle serves just one visitor.
+        System.out.println("Ride cycle with empty queue: " + ride.runCycle());
+        System.out.println("Final ride cycles: " + ride.getCycleCount());
+
+        show.removeOperator();
+        System.out.println("Show cycle without operator: " + show.runCycle());
+        System.out.println("Show cycles after refused attempt: " + show.getCycleCount());
+        show.assignOperator(staff);
+        System.out.println("Before show cycle: " + show);
+        show.displayQueue();
+        show.displayHistory();
+        show.runCycle(); // Alex has been waiting since Part 3.
+        System.out.println("After show cycle: " + show);
+        show.displayQueue();
+        show.displayHistory();
+        System.out.println("Show cycle with empty queue: " + show.runCycle());
+        System.out.println("Final show cycles: " + show.getCycleCount());
+        System.out.println("Show service records after empty performance: " + show.getHistoryCount());
+
         // Part 6: Will be added after Part 5 acceptance.
         // Part 7: Will be added after Part 6 acceptance.
         // Part 8: Will be added after Part 7 acceptance.
