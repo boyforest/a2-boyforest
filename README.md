@@ -1,10 +1,10 @@
 # A2-boyforest
 
-当前版本已完成 **Part 1–8**，每部分在 `AssignmentTwo.main()` 中用注释和输出标题区分。
+A Java console application for managing a theme park. `AssignmentTwo.main()` demonstrates all eight assignment parts, separated by comments and console headings. The project uses the Java standard library and requires Java 8 or later.
 
-## 编译和运行
+## Compile and run
 
-在 `A2-boyforest` 目录执行：
+Run these commands from the project root:
 
 ```bash
 mkdir -p out
@@ -12,68 +12,90 @@ javac -Xlint:all -d out src/*.java
 java -cp out AssignmentTwo
 ```
 
-程序会展示员工和游客详情、相同游客 ID 的比较、按年龄排序，以及无效 ID 的失败提示。
+No external libraries or build tools are required. Generated class files are stored in `out/`, and running Part 7 creates backup examples in `data/`. Both directories are excluded from Git.
 
-Part 2 会展示：
+## Part 1: Staff and visitors
 
-- 抽象类 `Attraction` 保存 `Ride` 和 `Show` 的公共信息，不能直接实例化。
-- `Ride` 和 `Show` 继承 `Attraction`；`Toilet` 不继承它。
-- `Ride` 和 `Toilet` 实现 `Inspectable`；`Show` 不实现检查接口。
-- 分配、移除操作员工，以及缺少员工时不可用的提示。
-- 员工开始检查后设施关闭、不可用；记录结果后重新开放。
+- `Staff` and `Visitor` store a digits-only ID, name, age, and role or ticket type.
+- Private, final fields and constructor validation prevent invalid objects.
+- `toString()` displays all staff and visitor details.
+- Visitor identity is based on ID through `equals()` and `hashCode()`.
+- `Visitor implements Comparable<Visitor>` provides ascending age ordering.
+- The demonstration creates and prints objects, compares two visitor objects with the same ID, sorts visitors by age, and reports an invalid ID.
 
-Part 3 会展示：
+## Part 2: Attractions and inspections
 
-- 每个项目独立保存一个 `Queue<Visitor>`，用 `LinkedList` 实现，没有预设人数上限。
-- `addToQueue()` 将游客加入队尾；`removeNextVisitor()` 移除并返回队首游客。
-- `displayQueue()` 从队首到队尾显示游客，不改变顺序。
-- Alex、Bella、Chen 依次排队，移除 Alex 后剩下 Bella、Chen。
-- Show 的排队操作不影响 Ride；空队列移除和空游客加入都有失败提示。
+- The abstract `Attraction` class stores the common details of rides and shows and cannot be instantiated directly.
+- `Ride` and `Show` extend `Attraction`. `Toilet` is a separate class.
+- `Ride` and `Toilet` implement `Inspectable`; `Show` does not support inspections.
+- Operators can be assigned and removed, with messages explaining failed operations.
+- Starting an inspection closes the facility. The assigned inspector records a result to complete the inspection and reopen it.
+- The demonstration attempts to use facilities during inspection and again after they reopen.
 
-Part 4 会展示：
+## Part 3: Visitor queues
 
-- `addToHistory()` 保存每条服务记录，允许同一游客重复出现。
-- `hasVisited()` 根据游客 ID 查询；`getHistoryCount()` 统计服务人次。
-- `displayHistory()` 按记录顺序显示全部历史，空历史有提示。
-- `displayHistoryByAge()` 使用 `Visitor` 的自然排序，按年龄升序显示。
-- `displayHistoryByNameAndTicketType()` 使用独立的 `Comparator`，先按姓名、再按票种的字母顺序显示。
-- 两位同名 Alex 的票种分别为 Annual Ticket 和 Day Ticket，展示第二排序属性的效果。
-- 两种排序都操作列表副本，保留原历史顺序和重复记录。示例共 5 条记录，其中 ID 2001 有 2 条。
+- Each attraction has its own `Queue<Visitor>`, implemented using `LinkedList` without a preset capacity limit.
+- `addToQueue()` adds a visitor at the back; `removeNextVisitor()` removes and returns the visitor at the front.
+- `displayQueue()` prints visitors in FIFO order without changing the queue.
+- Alex, Bella, and Chen join in that order. Removing Alex leaves Bella followed by Chen.
+- The demonstration also shows independent attraction queues, an empty-queue removal, and a rejected null visitor.
 
-Part 5 会展示：
+## Part 4: Service history and sorting
 
-- `Ride` 和 `Show` 分别实现 `runCycle()`，公共服务逻辑放在 `Attraction`。
-- 一轮从队首取出不超过容量的游客，逐个加入历史，完成后轮数加 1。
-- Ride 容量为 2，Bella、Chen、Alex 排队，第一轮服务前两人，第二轮服务 Alex。
-- Ride 检查关闭、没有员工或队列为空时拒绝运行，失败不会改变队列、历史和轮数。
-- Show 没有员工时拒绝运行；有员工时即使空队列也完成演出，轮数加 1，历史不增加。
-- 显示正常运行前后的队列、历史和轮数，并输出失败原因。
+- `addToHistory()` retains every service record, including repeated visits by the same person.
+- `hasVisited()` searches by visitor ID, and `getHistoryCount()` counts records, including repeats.
+- `displayHistory()` prints records in their original order and identifies an empty history.
+- `displayHistoryByAge()` uses the visitor's natural age ordering.
+- `displayHistoryByNameAndTicketType()` uses a separate `Comparator` to sort alphabetically by name, then by ticket type.
+- Two visitors named Alex have different ticket types to demonstrate the second sorting field.
+- Both sorting methods operate on copies, preserving the original history and duplicates. The example contains five records, including two for visitor ID `2001`.
 
-Part 6 会展示：
+## Part 5: Attraction cycles
 
-- `ThemePark` 使用 `LinkedHashMap` 保存不同类型的项目，按唯一 ID 查找，重复 ID 会被拒绝。
-- 各项目的人次直接取历史记录数；全园不重复人数用 `HashSet<Visitor>` 按 ID 去重。
-- 演示最终为 Ride 8 人次、Show 1 人次，全园 9 人次、4 位独立游客。
+- `Ride` and `Show` implement their own `runCycle()` rules and share the service logic in `Attraction`.
+- A cycle removes visitors in FIFO order, serves up to the attraction's capacity, adds service records, and increments the completed cycle count.
+- The ride has capacity two. With Bella, Chen, and Alex waiting, its first cycle serves Bella and Chen, and its second cycle serves Alex.
+- A ride refuses to run without an operator, with an empty queue, or while closed for inspection. Refused attempts leave the queue, history, and cycle count unchanged.
+- A show requires an operator but completes a performance with an empty queue. That performance increments its cycle count without adding service records.
+- The demonstration displays queues, histories, and cycle counts before and after operation, along with failure reasons.
 
-Part 7 会展示：
+## Part 6: Whole-park management
 
-- 保存到单个 UTF-8 文本文件 `data/park-backup.txt`，便于查看整个公园，并保留记录的先后顺序。
-- 第一行为 `PARK|1`；后续每行一条记录，使用 `|` 分隔，项目记录必须先于引用该项目的记录。
-- `ATTRACTION|类型|编号|名称|容量|轮数` 保存 Ride/Show；`OPERATOR|项目编号|员工编号|姓名|年龄|岗位` 保存员工。
-- `QUEUE|项目编号|游客编号|姓名|年龄|票种` 保存排队顺序；`HISTORY` 使用相同字段，保存每条服务记录，包括重复记录。
-- `INSPECTION|项目编号|上次结果` 保存 Ride 的检查结果；正在检查时追加员工编号、姓名、年龄、岗位，以恢复关闭状态。
-- 为保持分隔文件简单，文本字段不能含 `|` 或换行；保存时会检查并明确报告失败。备份应在所有运行任务结束后进行。
-- 用 `try-with-resources` 关闭文件；缺失或无法读取时说明原因，坏记录报告行号并跳过，继续恢复其他有效记录。
-- 加载到新公园后自动核对项目、员工、轮数、队列和重复历史，再运行一轮确认可以继续使用。
-- 自动生成 `data/park-damaged.txt`，验证坏记录后面的有效记录仍被恢复；`data/` 为运行产物，不提交到 GitHub。
+- `ThemePark` uses a `LinkedHashMap` to store different attraction types and look them up directly by unique ID. Duplicate IDs are rejected.
+- Each attraction's service count is its history size. A `HashSet<Visitor>` counts distinct visitor IDs across the park.
+- At the end of this demonstration, the ride has eight services and the show has one: nine services in total, involving four distinct visitors.
 
-Part 8 会展示：
+## Part 7: File backup and recovery
 
-- `AttractionTask implements Runnable`，两个 `Thread` 分别执行一个 Ride 和一个 Show，各运行两轮。
-- 每个项目预先排入 4 位游客，容量为 2。先启动两个线程，再分别 `join()`，最后输出总计 8 人次、4 位独立游客。
-- `ThemePark` 用一个 `long` 变量保存全园累计人次，`synchronized recordServices()` 保护共同更新，防止两个线程覆盖彼此的结果。
-- 注册项目时计入已有历史；注册后每次新增历史都更新同一个计数器，包括手工记录、正常运行和文件恢复，避免重复计算或漏算。
-- 为保持实现简单，先完成注册、员工分配和排队，再启动线程；每个项目只使用一个工作线程。主程序在 `join()` 后读取队列、历史和统计、执行备份。
-- 当前只有两个固定任务，采用基础 `Thread` 即可。若将来项目较多，可用固定大小的线程池复用线程，限制同时工作的数量；本作业不引入线程池实现。
+A single UTF-8 text file, `data/park-backup.txt`, stores the park. Keeping related records in one file makes it easy to inspect and preserves their order.
 
-`canUse()` 只检查项目是否开放且有操作员工，不运行项目或记录服务。单独调用 `removeNextVisitor()` 也不代表完成服务；`runCycle()` 才会取出游客并记录服务。
+The first line is `PARK|1`. Each remaining line contains one record separated by `|`. An attraction record must appear before records that reference it.
+
+```text
+ATTRACTION|type|attractionId|name|capacity|cycleCount
+OPERATOR|attractionId|staffId|name|age|role
+QUEUE|attractionId|visitorId|name|age|ticketType
+HISTORY|attractionId|visitorId|name|age|ticketType
+INSPECTION|attractionId|lastResult
+```
+
+- Attraction types are `RIDE` and `SHOW`.
+- Queue records preserve waiting order. History records preserve all visits, including duplicates and visitor details.
+- An inspection record may append `|staffId|name|age|role` to restore an inspection in progress and keep the ride closed.
+- Text fields cannot contain `|` or line breaks. Saving reports an error if such a field is found. Backups should be made after running tasks finish.
+- `try-with-resources` closes files automatically. Missing or unreadable files produce clear error messages. Malformed records are reported with line numbers and skipped so other valid data can be recovered.
+- Loading creates a new park. The demonstration verifies attraction details, operators, cycle counts, queue order, and repeated history records, then runs a recovered ride to confirm it can continue operating.
+- The demonstration also tests a missing file and creates `data/park-damaged.txt` with two invalid records followed by a valid record, confirming that recovery continues after errors.
+- Toilet data is not included because toilets are not attractions managed by `ThemePark`.
+
+## Part 8: Concurrent attraction cycles
+
+- `AttractionTask implements Runnable`. Two `Thread` objects run a ride and a show, each for two cycles.
+- Each attraction has capacity two and four waiting visitors. Both workers are started before the main thread calls `join()` on each.
+- `ThemePark` stores a shared `long` service counter. Its `synchronized recordServices()` method prevents concurrent updates from overwriting each other.
+- Registration counts an attraction's existing history. Every later history record updates the same counter, whether added manually, through a cycle, or during file recovery.
+- Registration, operator assignment, and queue preparation happen before workers start. Each attraction is handled by one worker. Statistics and backups are accessed after workers finish.
+- The final result is eight services and four distinct visitors. The demonstration checks the service total and verifies that both attractions completed two cycles.
+- Basic threads are sufficient for these two fixed tasks. For a larger number of attractions, a fixed-size thread pool could reuse threads and limit concurrent work; a thread pool is not implemented here.
+
+`canUse()` only checks whether an attraction is open and has an operator. Calling `removeNextVisitor()` alone does not record a service; `runCycle()` removes visitors and records their services.
